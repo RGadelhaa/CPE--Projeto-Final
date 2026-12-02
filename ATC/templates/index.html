@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Análise de Rotas Aéreas</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #10141c;
+            color: #f1f5f9;
+        }
+
+        header {
+            background-color: #182231;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 2px solid #334155;
+        }
+
+        header h1 {
+            margin: 0 0 10px;
+            color: #60a5fa;
+        }
+
+        header p {
+            margin: 0;
+            color: #cbd5e1;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .painel {
+            background-color: #1b2533;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+        }
+
+        .painel h2 {
+            margin-top: 0;
+            color: #93c5fd;
+        }
+
+        .informacoes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .informacao {
+            background-color: #263449;
+            padding: 18px;
+            border-radius: 8px;
+        }
+
+        .informacao span {
+            display: block;
+            margin-bottom: 8px;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .informacao strong {
+            font-size: 17px;
+        }
+
+        .formulario {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            align-items: end;
+        }
+
+        .campo label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+        }
+
+        .campo input,
+        .campo select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #475569;
+            border-radius: 6px;
+            background-color: #0f172a;
+            color: white;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 13px 20px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        .lista-rotas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .rota {
+            padding: 18px;
+            background-color: #263449;
+            border: 1px solid #475569;
+            border-radius: 8px;
+        }
+
+        .rota h3 {
+            margin-top: 0;
+            color: #bfdbfe;
+        }
+
+        .rota p {
+            margin: 10px 0;
+            color: #e2e8f0;
+        }
+
+        .melhor {
+            border: 2px solid #22c55e;
+        }
+
+        .destaque {
+            display: inline-block;
+            padding: 7px 10px;
+            margin-bottom: 10px;
+            background-color: #14532d;
+            color: #bbf7d0;
+            border-radius: 5px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .pontuacao {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .classificacao {
+            font-weight: bold;
+        }
+
+        .aviso {
+            padding: 15px;
+            background-color: #422006;
+            color: #fde68a;
+            border-radius: 6px;
+        }
+
+        footer {
+            padding: 25px;
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                padding: 0 12px;
+            }
+
+            .painel {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Análise de Rotas Aéreas</h1>
+        <p>Consulta meteorológica e comparação de rotas</p>
+    </header>
+
+    <main>
+
+        <section class="painel">
+
+            <h2>Informações do voo</h2>
+
+            <div class="informacoes">
+
+                <div class="informacao">
+                    <span>Origem</span>
+                    <strong>{{ origem.nome }}</strong>
+                </div>
+
+                {% if resultados is defined and resultados %}
+
+                    <div class="informacao">
+                        <span>Destino</span>
+                        <strong>{{ destinos[destino_escolhido].nome }}</strong>
+                    </div>
+
+                    <div class="informacao">
+                        <span>Data consultada</span>
+                        <strong>{{ data }}</strong>
+                    </div>
+
+                    <div class="informacao">
+                        <span>Horário consultado</span>
+                        <strong>{{ horario }}</strong>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        <section class="painel">
+
+            <h2>Consultar rotas</h2>
+
+            <p>
+                Escolha o destino, a data e o horário para comparar
+                as três rotas disponíveis.
+            </p>
+
+            <form action="/analisar" method="POST" class="formulario">
+
+                <div class="campo">
+
+                    <label for="destino">Destino</label>
+
+                    <select id="destino" name="destino" required>
+
+                        <option value="">Selecione um destino</option>
+
+                        {% for chave, destino in destinos.items() %}
+
+                            <option
+                                value="{{ chave }}"
+                                {% if destino_escolhido is defined and destino_escolhido == chave %}selected{% endif %}
+                            >
+                                {{ destino.nome }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="campo">
+
+                    <label for="data">Data</label>
+
+                    <input
+                        type="date"
+                        id="data"
+                        name="data"
+                        value="{{ data if data is defined else '' }}"
+                        required
+                    >
+
+                </div>
+
+                <div class="campo">
+
+                    <label for="horario">Horário</label>
+
+                    <input
+                        type="time"
+                        id="horario"
+                        name="horario"
+                        value="{{ horario if horario is defined else '' }}"
+                        required
+                    >
+
+                </div>
+
+                <button type="submit">
+                    Consultar rotas
+                </button>
+
+            </form>
+
+        </section>
+
+        {% if resultados is defined %}
+
+            <section class="painel">
+
+                <h2>Resultado da análise</h2>
+
+                <p>
+                    Destino:
+                    {{ destinos[destino_escolhido].nome }}
+                </p>
+
+                <p>
+                    Data: {{ data }} |
+                    Horário: {{ horario }}
+                </p>
+
+                {% if resultados %}
+
+                    <div class="lista-rotas">
+
+                        {% for chave, resultado in resultados.items() %}
+
+                            <div class="rota {% if melhor_rota and chave in melhor_rota %}melhor{% endif %}">
+
+                                <h3>{{ resultado.nome }}</h3>
+
+                                {% if melhor_rota and chave in melhor_rota %}
+
+                                    <span class="destaque">
+                                        Rota recomendada
+                                    </span>
+
+                                {% endif %}
+
+                                <p class="pontuacao">
+                                    Pontuação: {{ resultado.pontuacao }}
+                                </p>
+
+                                <p class="classificacao">
+                                    Classificação:
+                                    {{ resultado.classificacao }}
+                                </p>
+
+                                <p>
+                                    <strong>Temperatura:</strong>
+                                    {{ resultado.dados.temperature_2m }} °C
+                                </p>
+
+                                <p>
+                                    <strong>Umidade:</strong>
+                                    {{ resultado.dados.relative_humidity_2m }}%
+                                </p>
+
+                                <p>
+                                    <strong>Precipitação:</strong>
+                                    {{ resultado.dados.precipitation }} mm
+                                </p>
+
+                                <p>
+                                    <strong>Velocidade do vento:</strong>
+                                    {{ resultado.dados.wind_speed_10m }} km/h
+                                </p>
+
+                                <p>
+                                    <strong>Cobertura de nuvens:</strong>
+                                    {{ resultado.dados.cloud_cover }}%
+                                </p>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="aviso">
+                        Não foi possível encontrar previsões meteorológicas
+                        para as rotas desse destino na data e horário escolhidos.
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+        {% endif %}
+
+    </main>
+
+</body>
+
+</html>
